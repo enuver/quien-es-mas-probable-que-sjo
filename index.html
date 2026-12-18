@@ -483,7 +483,7 @@
       </label>
       <label class="mode">
         <input type="radio" name="mode" value="all">
-        <span><strong>Infinito</strong><small>Se juega con todas las cartas del mazo (<span id="deckSize">68</span>). Si al final hay empate, también se desempata.</small></span>
+        <span><strong>Infinito</strong><small>Se juega con todas las cartas del mazo (<span id="deckSize">117</span>). Si al final hay empate, también se desempata.</small></span>
       </label>
     </fieldset>
     <p class="mode-current kicker" id="modeCurrent" hidden></p>
@@ -591,7 +591,55 @@
     "...tener una lista secreta de \"gente con la que nunca debería haber estado\"?",
     "...haber tenido un lío con alguien de este grupo?",
     "...haber fingido estar enfermo para quedarse en la cama con alguien?",
-    "...tener la historia más turbia que nadie aquí conoce?"
+    "...tener la historia más turbia que nadie aquí conoce?",
+    "...pedirse lo más caro de la carta y luego querer pagar a partes iguales?",
+    "...seguir picado toda la partida por una carta que le tocó antes?",
+    "...ir vestido como un cuadro y encima ir orgulloso?",
+    "...ser en secreto un supervillano?",
+    "...ser en realidad un robot sin que nadie se haya dado cuenta?",
+    "...pedir dinero prestado y no devolverlo nunca?",
+    "...meterse en política y salir en las noticias por un chanchullo?",
+    "...hacer pis en la piscina?",
+    "...acabar en la cárcel por algo que no ha hecho?",
+    "...ganar la lotería y gastárselo todo en un mes?",
+    "...ganar un premio por pasar más tiempo sin ducharse?",
+    "...irse de viaje y volver casado?",
+    "...chivarse el primero si nos pillan haciendo una trastada?",
+    "...guardar una colección rara de recuerdos de sus ex?",
+    "...ser el jefe si fuéramos una mafia?",
+    "...ser el asesino al final de una película de misterio?",
+    "...decir que ha ido a donar sangre sin haber ido?",
+    "...hacerse el dormido en un viaje largo para no tener que hablar con nadie?",
+    "...ser el primer eliminado en un concurso de talentos?",
+    "...ser el peor jefe del mundo?",
+    "...discutir a gritos con la madre de un amigo en plena comida?",
+    "...seguir comportándose como un niño con 40 años?",
+    "...creerse mucho más listo de lo que es?",
+    "...dedicarse a hacer monólogos y no hacer reír a nadie?",
+    "...fingir una lesión para librarse de una tarea?",
+    "...no aguantar ni un día sin internet?",
+    "...inventarse un problema para luego venderte la solución?",
+    "...dar los peores consejos del grupo?",
+    "...creerse cualquier teoría de la conspiración?",
+    "...dar más miedo cuando se enfada?",
+    "...saberse de memoria más citas de la Biblia?",
+    "...tardar más en entender las reglas de un juego nuevo?",
+    "...no poder guardar un secreto ni cinco minutos?",
+    "...reírse de un chiste sin haberlo entendido?",
+    "...saltarse una cuarentena para ir a una fiesta?",
+    "...conducir tan mal que todos recen al subirse a su coche?",
+    "...llevar al grupo directo al desastre si le dejamos al mando?",
+    "...comerse algo asqueroso si le pagan bien?",
+    "...quedarse el último paracaídas sin pensárselo dos veces?",
+    "...tener la recompensa más baja si fuéramos bandidos del Oeste?",
+    "...tirarse un pedo y echarle la culpa a otro?",
+    "...dar los mejores abrazos?",
+    "...sacar menos votos si nos presentáramos todos a delegado?",
+    "...quedar con su ex y exagerar lo bien que le va?",
+    "...ser el primero en decirte que has engordado al volver de vacaciones?",
+    "...venderle el alma al diablo por aprobar un examen?",
+    "...escribir la autobiografía más aburrida del mundo?",
+    "...salir en el billete más pequeño si pusieran nuestras caras en el dinero?"
   ];
 
   // ---------- Preguntas inspiradas en la Biblia (fijas, con su referencia) ----------
@@ -615,7 +663,8 @@
     ["...quejarse de la comida del campamento?", "Como los israelitas con el maná · Nm 11,4-6"],
     ["...ponerse de mal humor si le cortan mal el pelo?", "Como Sansón · Jue 16"],
     ["...cruzarse con un amigo por la calle y no reconocerlo?", "Como los discípulos de Emaús · Lc 24,13-35"],
-    ["...dejarlo todo para ir a buscar el móvil que ha perdido?", "Como el pastor de la oveja perdida · Lc 15,4-7"]
+    ["...dejarlo todo para ir a buscar el móvil que ha perdido?", "Como el pastor de la oveja perdida · Lc 15,4-7"],
+    ["...ser Judas si fuéramos los doce apóstoles?", "Como Judas · Mt 26,14-16"]
   ];
   var ORIGINAL_COUNT = BASE_QUESTIONS.length;
   var REFS = {};
@@ -737,7 +786,7 @@
     } else {
       // Preguntas nuevas de una actualización de la app: se mezclan en el mazo en curso.
       var known = sanitizeStrings(load(KEYS.known, null));
-      if (known.length === 0) known = BASE_QUESTIONS.slice(0, ORIGINAL_COUNT).concat(customQuestions);
+      if (known.length === 0) known = BASE_QUESTIONS.slice(0, 48).concat(customQuestions);
       var knownSet = {};
       known.forEach(function (q) { knownSet[q] = true; });
       allQuestions().forEach(function (q) {
