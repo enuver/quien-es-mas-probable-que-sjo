@@ -1,6 +1,6 @@
 # ¿Quién es más probable que...?
 
-Juego para grupos en el móvil de los Jóvenes San José Obrero (Mercedarios Castellón). Un solo archivo (`index.html`) con el logo y las fuentes de la guía de estilo incrustados, sin dependencias externas: se abre en cualquier navegador y se puede publicar gratis en GitHub Pages.
+Juego para grupos en el móvil de los Jóvenes San José Obrero (Mercedarios Castellón). Un solo archivo (`index.html`) con el logo y las fuentes de la guía de estilo incrustados. La única carga externa es Google Tag Manager (GTM-PXL5D9RT), para las estadísticas; si no carga, el juego funciona igual: se abre en cualquier navegador y se puede publicar gratis en GitHub Pages.
 
 ## Cómo jugar
 
