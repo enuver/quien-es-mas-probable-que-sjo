@@ -772,6 +772,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     };
   })(load(KEYS.game, null));
   function saveGame() { save(KEYS.game, game); }
+
+  // ---------- Estadísticas (Google Tag Manager) ----------
+  // Solo se envían números y el modo de juego: nunca nombres de jugadores ni textos de preguntas.
+  function modeName(mode) { return mode === "all" ? "infinito" : "20_rondas"; }
+  function track(eventName, params) {
+    try {
+      window.dataLayer = window.dataLayer || [];
+      var data = { event: eventName };
+      Object.keys(params || {}).forEach(function (k) { data[k] = params[k]; });
+      window.dataLayer.push(data);
+    } catch (e) { /* las estadísticas nunca deben romper el juego */ }
+  }
   var customQuestions = sanitizeStrings(load(KEYS.custom, [])).filter(function (q) {
     return BASE_QUESTIONS.indexOf(q) === -1;
   });
@@ -957,10 +969,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       game.tiebreak = true;
       saveGame();
       showTie(top);
+      track("desempate", { modo: modeName(game.mode), ronda: game.round, empatados: top.length });
     }
     drawCard();
     renderCard();
     flipCard();
+    track("siguiente_carta", { modo: modeName(game.mode), ronda: game.round, desempate: game.tiebreak });
   });
 
   function showTie(top) {
@@ -989,6 +1003,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       return "Ya hay un jugador que se llama así.";
     }
     players.push({ name: name, points: 0, order: players.length });
+    track("anadir_jugador", { durante_partida: game.active, jugadores: players.length });
     savePlayers();
     return null;
   }
@@ -1136,6 +1151,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       insertRandomly(q);
       added++;
     });
+    if (added > 0) track("anadir_preguntas", { cantidad: added, durante_partida: game.active });
     if (added === 0 && dup === 0) {
       setMsg(qMsg, "Escribe al menos una pregunta.", "error");
       return;
@@ -1243,6 +1259,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       if (isNew) flipCard();
     }
     if (name === "results") renderResults();
+    track("cambio_pantalla", { pantalla: name });
 
     // «Añadir preguntas» está en el inicio y también durante la partida.
     if (name === "start") screens.start.insertBefore(addDetails, screens.start.querySelector("footer"));
@@ -1278,6 +1295,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     game.tiebreak = false;
     game.round = 0;
     saveGame();
+    track("nueva_partida", { jugadores: players.length });
     show("players");
   });
 
@@ -1313,7 +1331,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
 
   // Siempre se baraja antes de empezar, en los dos modos.
-  function startGame(mode) {
+  function startGame(mode, origin) {
     players.forEach(function (p) { p.points = 0; });
     savePlayers();
     game = { mode: mode, round: 0, active: true, tiebreak: false, finished: false };
@@ -1321,9 +1339,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     current = null;
     saveGame();
     saveDeck();
+    track("empezar_partida", { modo: modeName(mode), jugadores: players.length, revancha: origin === "revancha" });
   }
 
   function finishGame() {
+    track("fin_partida", { modo: modeName(game.mode), rondas: game.round, jugadores: players.length, desempate: game.tiebreak });
     game.active = false;
     game.finished = true;
     game.tiebreak = false;
@@ -1350,7 +1370,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   }
 
   $("rematchBtn").addEventListener("click", function () {
-    startGame(game.mode);
+    startGame(game.mode, "revancha");
     show("game");
   });
 

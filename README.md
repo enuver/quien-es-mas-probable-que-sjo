@@ -19,6 +19,21 @@ El mazo tiene 134 cartas: 110 de grupo, fiesta y Navidad y 24 inspiradas en pasa
 
 En los dos modos el mazo se baraja antes de empezar. Durante la partida se pueden añadir jugadores (entran con 0 puntos) y preguntas nuevas sin reiniciar nada.
 
+## Estadísticas (Google Tag Manager)
+
+El juego envía estos eventos al `dataLayer`. Nunca incluyen nombres de jugadores ni textos de preguntas.
+
+| Evento | Cuándo | Datos |
+|---|---|---|
+| `cambio_pantalla` | Al pasar de una fase a otra | `pantalla`: `start`, `players`, `game` o `results` |
+| `empezar_partida` | Al pulsar ¡A jugar! o Revancha | `modo` (`20_rondas` / `infinito`), `jugadores`, `revancha` |
+| `siguiente_carta` | Cada vez que se saca carta | `modo`, `ronda`, `desempate` |
+| `desempate` | Cuando empieza el desempate | `modo`, `ronda`, `empatados` |
+| `fin_partida` | Al ver el resultado | `modo`, `rondas`, `jugadores`, `desempate` |
+| `nueva_partida` | Al pulsar Nueva partida | `jugadores` |
+| `anadir_jugador` | Al añadir un jugador | `durante_partida`, `jugadores` |
+| `anadir_preguntas` | Al añadir preguntas al mazo | `cantidad`, `durante_partida` |
+
 ## Publicar en GitHub Pages
 
 1. Entra en GitHub, pulsa **New repository**, ponle un nombre (por ejemplo `quien-es-mas-probable`) y márcalo como **Public**.
