@@ -10,7 +10,7 @@ Juego para grupos en el móvil de los Jóvenes San José Obrero (Mercedarios Cas
 4. El más votado se lleva **un punto de la vergüenza** (botón **+** en el marcador).
 5. Al final, **quien tenga más puntos pierde**.
 
-El mazo tiene 135 cartas: 111 de grupo, fiesta y Navidad y 24 inspiradas en pasajes de la Biblia, que llevan la cita debajo. Las cartas no se repiten hasta que salen todas. Podéis añadir vuestras propias preguntas en «Añadir preguntas». Jugadores, puntos y preguntas se guardan en el navegador del dispositivo.
+El mazo tiene 136 cartas: 112 de grupo, fiesta y Navidad y 24 inspiradas en pasajes de la Biblia, que llevan la cita debajo. Las cartas no se repiten hasta que salen todas. Podéis añadir vuestras propias preguntas en «Añadir preguntas». Jugadores, puntos y preguntas se guardan en el navegador del dispositivo.
 
 ## Modos de juego
 
