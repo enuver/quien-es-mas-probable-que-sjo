@@ -336,6 +336,8 @@
     min-height: 44px; padding: 0 6px; font-size: 1rem;
   }
   .msg.center { text-align: center; }
+  .late-join { margin-bottom: 4px; }
+  #lateMsg:empty + .btn-outline { margin-top: 10px; }
 
   footer { text-align: center; padding-top: 6px; border-top: 1px solid var(--piedra); }
   footer .kicker { font-size: 12px; margin-top: 12px; }
@@ -403,7 +405,7 @@
   <div class="screen" id="screen-players" hidden>
     <nav class="topbar">
       <button type="button" class="btn-link" data-go="start">‹ Inicio</button>
-      <span class="kicker">Paso 1 de 2</span>
+      <span class="kicker" id="playersStep">Paso 1 de 2</span>
     </nav>
     <section aria-labelledby="playersTitle">
       <h2 id="playersTitle" tabindex="-1">¿Quién juega?</h2>
@@ -439,6 +441,12 @@
     <section aria-labelledby="boardTitle">
       <h2 id="boardTitle">Marcador de la vergüenza</h2>
       <ol class="board" id="board"></ol>
+      <form class="row late-join" id="lateForm" autocomplete="off" novalidate>
+        <label for="lateInput" class="visually-hidden">Añadir jugador a la partida</label>
+        <input type="text" id="lateInput" placeholder="¿Llega alguien más?" maxlength="30" enterkeyhint="done" aria-describedby="lateMsg">
+        <button type="submit">Añadir</button>
+      </form>
+      <p class="msg" id="lateMsg" role="alert"></p>
       <button type="button" class="btn-outline" id="resetBtn">Reiniciar puntos</button>
     </section>
   </div>
@@ -661,6 +669,9 @@
   function renderRemaining() {
     remainingEl.textContent = "Quedan " + deck.length + " de " + allQuestions().length;
   }
+
+  // Quita la clase al acabar el giro para que no se repita al volver a mostrar la pantalla.
+  cardEl.addEventListener("animationend", function () { cardEl.classList.remove("flip"); });
 
   nextBtn.addEventListener("click", function () {
     drawCard();
@@ -909,7 +920,15 @@
     Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== name; });
 
     if (name === "start") renderStart();
-    if (name === "players") { renderPlayers(); setMsg(playMsg, ""); }
+    if (name === "players") {
+      renderPlayers();
+      setMsg(playMsg, "");
+      // Con una partida en marcha, esta pantalla solo edita jugadores: no reinicia nada.
+      var inGame = current !== null && players.length >= 2;
+      playBtn.textContent = inGame ? "Volver a la partida" : "¡A jugar!";
+      $("playersStep").textContent = inGame ? "Partida en curso" : "Paso 1 de 2";
+    }
+    if (name === "game") { setMsg(lateMsg, ""); lateInput.value = ""; }
     if (name === "game") {
       var isNew = !current;
       if (isNew) drawCard();
@@ -968,6 +987,34 @@
       return;
     }
     show("game");
+  });
+
+  // ---------- Añadir jugadores con la partida empezada ----------
+  var lateForm = $("lateForm");
+  var lateInput = $("lateInput");
+  var lateMsg = $("lateMsg");
+
+  lateForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var raw = lateInput.value;
+    var error = addPlayer(raw);
+    if (error) {
+      setMsg(lateMsg, error, "error");
+      lateInput.setAttribute("aria-invalid", "true");
+      lateInput.focus();
+      return;
+    }
+    lateInput.value = "";
+    lateInput.removeAttribute("aria-invalid");
+    setMsg(lateMsg, players[players.length - 1].name + " se une a la partida con 0 puntos.", "ok");
+    renderPlayers(); // actualiza la lista y el marcador; la carta y los puntos no se tocan
+  });
+
+  lateInput.addEventListener("input", function () {
+    if (lateInput.getAttribute("aria-invalid")) {
+      lateInput.removeAttribute("aria-invalid");
+      setMsg(lateMsg, "");
+    }
   });
 
   // ---------- Arranque ----------
