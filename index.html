@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1530">
+<meta name="description" content="Juego para grupos: ¿Quién es más probable que...? Lee la carta, contad 3, 2, 1 y señalad a la vez.">
+<title>¿Quién es más probable que...?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%89%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #1b1530;
+    --bg-2: #251d42;
+    --panel: #2e2553;
+    --panel-2: #3a2f68;
+    --text: #fbf8ff;
+    --muted: #c9bfe6;
+    --accent: #ffcf3f;
+    --accent-ink: #2a1f00;
+    --pink: #ff5c8a;
+    --green: #3ddc97;
+    --danger: #ff6b6b;
+    --radius: 18px;
+    --tap: 52px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--text);
+    background: radial-gradient(1200px 600px at 50% -200px, #3b2a73 0%, var(--bg) 60%) fixed, var(--bg);
+    min-height: 100vh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  header { text-align: center; padding: 8px 0 0; }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 6vw, 2.2rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+  header h1 span { color: var(--accent); }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+  section, details {
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  }
+  h2 { margin: 0 0 12px; font-size: 1.2rem; }
+
+  /* ---------- Botones ---------- */
+  button {
+    font: inherit;
+    min-height: var(--tap);
+    border: 0;
+    border-radius: 14px;
+    padding: 0 18px;
+    cursor: pointer;
+    color: var(--text);
+    background: var(--panel-2);
+    font-weight: 600;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform .08s ease, filter .15s ease;
+  }
+  button:active { transform: scale(.97); }
+  button:hover { filter: brightness(1.1); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); }
+  .btn-danger { background: transparent; color: var(--danger); border: 2px solid var(--danger); }
+  .btn-big { width: 100%; font-size: 1.2rem; min-height: 62px; }
+
+  /* ---------- Carta ---------- */
+  .card-area { text-align: center; background: transparent; box-shadow: none; padding: 0; }
+  .card {
+    background: linear-gradient(160deg, #ffffff 0%, #f1ebff 100%);
+    color: #1d1638;
+    border-radius: 24px;
+    padding: 26px 20px;
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    box-shadow: 0 14px 36px rgba(0,0,0,.4);
+    margin-bottom: 14px;
+  }
+  .card .lead {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #6a4fd1;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .card .question {
+    margin: 0;
+    font-size: clamp(1.4rem, 6.2vw, 2rem);
+    font-weight: 800;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .card .question.placeholder { color: #7a6fa3; font-weight: 600; font-size: 1.2rem; }
+  .card.flip { animation: flip .35s ease; }
+  @keyframes flip {
+    0% { transform: perspective(800px) rotateY(0); }
+    50% { transform: perspective(800px) rotateY(90deg); }
+    100% { transform: perspective(800px) rotateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card.flip { animation: none; }
+    button { transition: none; }
+  }
+  .remaining { margin: 10px 0 0; color: var(--muted); font-weight: 600; }
+
+  /* ---------- Formularios ---------- */
+  .row { display: flex; gap: 10px; }
+  input[type="text"], textarea {
+    font: inherit;
+    width: 100%;
+    min-height: var(--tap);
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2px solid transparent;
+    background: #fff;
+    color: #1d1638;
+  }
+  input[type="text"][aria-invalid="true"] { border-color: var(--danger); }
+  textarea { min-height: 120px; resize: vertical; }
+  .msg { min-height: 1.3em; margin: 8px 2px 0; font-size: .95rem; font-weight: 600; }
+  .msg.error { color: var(--danger); }
+  .msg.ok { color: var(--green); }
+
+  /* ---------- Jugadores ---------- */
+  .chips { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: flex; align-items: center; gap: 4px;
+    background: var(--panel-2);
+    border-radius: 999px;
+    padding: 4px 4px 4px 14px;
+    max-width: 100%;
+  }
+  .chip span { overflow-wrap: anywhere; font-weight: 600; }
+  .chip button {
+    min-height: 40px; min-width: 40px; padding: 0;
+    border-radius: 999px; background: transparent; color: var(--muted); font-size: 1.3rem; line-height: 1;
+  }
+  .empty { color: var(--muted); margin: 8px 0 0; }
+
+  /* ---------- Marcador ---------- */
+  .board { list-style: none; padding: 0; margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; }
+  .board li {
+    display: grid;
+    grid-template-columns: 2.2em 1fr auto auto auto;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-2);
+    border-radius: 14px;
+    padding: 8px 8px 8px 10px;
+  }
+  .board li.leader { background: linear-gradient(90deg, rgba(255,207,63,.28), var(--bg-2) 70%); outline: 2px solid var(--accent); }
+  .board .pos { text-align: center; font-weight: 800; color: var(--muted); font-size: 1.1rem; }
+  .board li.leader .pos { font-size: 1.5rem; }
+  .board .name { font-weight: 700; overflow-wrap: anywhere; }
+  .board .pts { min-width: 2.2em; text-align: center; font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+  .board button { min-width: var(--tap); padding: 0; font-size: 1.5rem; line-height: 1; }
+  .board .plus { background: var(--pink); color: #fff; }
+  .board .minus:disabled { opacity: .35; cursor: not-allowed; }
+
+  /* ---------- Plegables ---------- */
+  details { padding: 0; }
+  summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 16px;
+    min-height: var(--tap);
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex; justify-content: space-between; align-items: center;
+    border-radius: var(--radius);
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "▾"; color: var(--accent); transition: transform .2s; }
+  details[open] summary::after { transform: rotate(180deg); }
+  .details-body { padding: 0 16px 16px; }
+  .rules { margin: 0; padding-left: 1.3em; }
+  .rules li { margin-bottom: 6px; }
+  .hint { color: var(--muted); font-size: .92rem; margin: 0 0 10px; }
+  .qlist { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .qlist li {
+    display: flex; align-items: center; gap: 8px; justify-content: space-between;
+    background: var(--bg-2); border-radius: 12px; padding: 6px 6px 6px 12px;
+  }
+  .qlist li span { overflow-wrap: anywhere; }
+  .qlist li button { min-height: 44px; min-width: 44px; padding: 0 12px; font-size: .95rem; background: transparent; color: var(--danger); border: 2px solid var(--danger); }
+  h3 { font-size: 1rem; margin: 18px 0 0; color: var(--muted); }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; }
+
+  @media (min-width: 720px) {
+    main { padding-top: 32px; gap: 20px; }
+    .card { min-height: 280px; padding: 36px 32px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>¿Quién es más <span>probable</span> que...?</h1>
+    <p>El juego de señalar a tus amigos sin piedad</p>
+  </header>
+
+  <!-- Carta -->
+  <section class="card-area" aria-label="Carta">
+    <div class="card" id="card">
+      <p class="lead">¿Quién es más probable que...</p>
+      <p class="question placeholder" id="question" aria-live="polite">Pulsa «Siguiente carta» para empezar</p>
+    </div>
+    <button type="button" class="btn-primary btn-big" id="nextBtn">Siguiente carta</button>
+    <p class="remaining" id="remaining"></p>
+  </section>
+
+  <!-- Jugadores -->
+  <section aria-labelledby="playersTitle">
+    <h2 id="playersTitle">Jugadores</h2>
+    <form class="row" id="playerForm" autocomplete="off" novalidate>
+      <label for="playerInput" class="visually-hidden" style="position:absolute;left:-9999px">Nombre del jugador</label>
+      <input type="text" id="playerInput" placeholder="Nombre del jugador" maxlength="30" enterkeyhint="done" aria-describedby="playerMsg">
+      <button type="submit" class="btn-primary">Añadir</button>
+    </form>
+    <p class="msg" id="playerMsg" role="alert"></p>
+    <ul class="chips" id="playerList"></ul>
+  </section>
+
+  <!-- Marcador -->
+  <section aria-labelledby="boardTitle">
+    <h2 id="boardTitle">Marcador de la vergüenza</h2>
+    <ol class="board" id="board"></ol>
+    <button type="button" class="btn-danger" id="resetBtn" style="width:100%">Reiniciar puntos</button>
+  </section>
+
+  <!-- Añadir preguntas -->
+  <details id="addDetails">
+    <summary>Añadir preguntas</summary>
+    <div class="details-body">
+      <p class="hint">Escribe una pregunta por línea. Puedes empezar directamente, por ejemplo: <em>quedarse dormido en el autobús</em>. Los «...» del principio y la «?» final se añaden solos.</p>
+      <label for="qInput" style="position:absolute;left:-9999px">Preguntas nuevas</label>
+      <textarea id="qInput" placeholder="...comerse la última croqueta sin preguntar?&#10;...perderse en su propio barrio?"></textarea>
+      <button type="button" class="btn-primary" id="addQBtn" style="width:100%;margin-top:10px">Añadir al mazo</button>
+      <p class="msg" id="qMsg" role="status"></p>
+      <h3>Tus preguntas (<span id="customCount">0</span>)</h3>
+      <ul class="qlist" id="qList"></ul>
+    </div>
+  </details>
+
+  <!-- Instrucciones -->
+  <details>
+    <summary>Cómo se juega</summary>
+    <div class="details-body">
+      <ol class="rules">
+        <li>Alguien pulsa <strong>Siguiente carta</strong> y la lee en voz alta.</li>
+        <li>Contad todos juntos: <strong>«3, 2, 1...»</strong></li>
+        <li>A la de una, <strong>todos señalan a la vez</strong> a la persona que creen que es más probable que lo haga.</li>
+        <li>El más votado se lleva <strong>un punto de la vergüenza</strong> (pulsa <strong>+</strong> en el marcador).</li>
+        <li>Al final, <strong>quien tenga más puntos pierde</strong>.</li>
+      </ol>
+    </div>
+  </details>
+
+  <footer>Los jugadores, puntos y preguntas se guardan en este dispositivo.</footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Preguntas originales (no se pueden borrar) ----------
+  var BASE_QUESTIONS = [
+    "...llegar tarde a misa y acabar en primera fila?",
+    "...hacer la lectura con tanta emoción que parezca un tráiler de cine?",
+    "...desafinar en el coro y cantar aún más fuerte?",
+    "...ofrecerse para algo y no aparecer?",
+    "...convertir la reunión del grupo en un debate sobre otro tema?",
+    "...llevar la guitarra y saberse solo tres acordes?",
+    "...apuntarse a algo solo porque le gusta alguien del grupo?",
+    "...saber de memoria todos los cotilleos de la parroquia?",
+    "...organizar algo y llegar tarde?",
+    "...ser el primero en la barra de paellas?",
+    "...llorar en todas las bodas, aunque no conozca a los novios?",
+    "...llegar tarde siempre?",
+    "...quedarse sin voz el primer día del campamento?",
+    "...ser el último en dormirse y el primero en quejarse por la mañana?",
+    "...hacer la mochila del campamento la noche antes y olvidarse de lo importante?",
+    "...hacer trampas en un juego de campamento?",
+    "...preparar un disfraz a última hora?",
+    "...enterarse de todo el último en el grupo de WhatsApp?",
+    "...acabar la noche en un sitio que nadie del grupo conoce?",
+    "...perder el móvil, las llaves o la dignidad en una sola noche?",
+    "...decir \"solo una y nos vamos\" y cerrar el bar?",
+    "...hacerse amigo íntimo de un desconocido en el baño de una discoteca?",
+    "...pedir un kebab a las 5 de la mañana?",
+    "...mandar un audio de 7 minutos?",
+    "...desaparecer de la fiesta sin despedirse y reaparecer al día siguiente con una historia increíble?",
+    "...hacer el pino de fiesta?",
+    "...despertarse con un tatuaje o un piercing del que no se acuerda?",
+    "...stalkear a su crush hasta las fotos de 2014 y darle like sin querer?",
+    "...caerse en público y fingir que lo había hecho a propósito?",
+    "...saludar a alguien que en realidad saludaba a otra persona?",
+    "...hacer un comentario en el grupo de la familia que iba para otro grupo?",
+    "...hacerse viral por algo muy humillante?",
+    "...robar en una boda?",
+    "...leerse los WhatsApp de su pareja?",
+    "...regalar algo que a su vez le habían regalado?",
+    "...vender a todo el grupo por un bocadillo?",
+    "...sobornar a alguien para que le vote en esta partida?",
+    "...hacerse rico con una idea absurda?",
+    "...ser el primero del grupo en tener hijos... sin planearlo?",
+    "...sobrevivir a un apocalipsis zombi sin despeinarse?",
+    "...ser el último en enterarse de que es su propia fiesta sorpresa?",
+    "...seguir saliendo de fiesta con 70 años?",
+    "...haber mandado una foto comprometida al chat equivocado?",
+    "...haber hecho algo indebido en un lugar público?",
+    "...tener una lista secreta de \"gente con la que nunca debería haber estado\"?",
+    "...haber tenido un lío con alguien de este grupo?",
+    "...haber fingido estar enfermo para quedarse en la cama con alguien?",
+    "...tener la historia más turbia que nadie aquí conoce?"
+  ];
+
+  // ---------- Almacenamiento seguro ----------
+  var KEYS = {
+    players: "qemp_players",
+    custom: "qemp_custom_questions",
+    deck: "qemp_deck",
+    current: "qemp_current"
+  };
+
+  function load(key, fallback) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      if (raw === null) return fallback;
+      var val = JSON.parse(raw);
+      return val === null || val === undefined ? fallback : val;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function save(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch (e) {
+      // Sin almacenamiento (modo privado, cuota llena...): el juego sigue funcionando en memoria.
+    }
+  }
+
+  // ---------- Estado ----------
+  function sanitizePlayers(list) {
+    if (!Array.isArray(list)) return [];
+    var seen = {};
+    var out = [];
+    list.forEach(function (p) {
+      if (!p || typeof p.name !== "string") return;
+      var name = p.name.trim().slice(0, 30);
+      var key = name.toLocaleLowerCase("es");
+      if (!name || seen[key]) return;
+      seen[key] = true;
+      var pts = Math.max(0, Math.floor(Number(p.points) || 0));
+      out.push({ name: name, points: pts, order: out.length });
+    });
+    return out;
+  }
+
+  function sanitizeStrings(list) {
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (s) { return typeof s === "string" && s.trim() !== ""; });
+  }
+
+  var players = sanitizePlayers(load(KEYS.players, []));
+  var customQuestions = sanitizeStrings(load(KEYS.custom, [])).filter(function (q) {
+    return BASE_QUESTIONS.indexOf(q) === -1;
+  });
+  var deck = sanitizeStrings(load(KEYS.deck, []));
+  var current = load(KEYS.current, null);
+  if (typeof current !== "string") current = null;
+
+  function allQuestions() {
+    return BASE_QUESTIONS.concat(customQuestions);
+  }
+
+  // ---------- Mazo ----------
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function newDeck(avoidFirst) {
+    var d = shuffle(allQuestions());
+    // Evita que la primera carta del nuevo mazo sea la que acaba de salir.
+    if (avoidFirst && d.length > 1 && d[d.length - 1] === avoidFirst) {
+      var t = d[0]; d[0] = d[d.length - 1]; d[d.length - 1] = t;
+    }
+    return d;
+  }
+
+  // Al cargar: deja en el mazo solo preguntas que existan y sin duplicados.
+  (function validateDeck() {
+    var valid = {};
+    allQuestions().forEach(function (q) { valid[q] = true; });
+    var seen = {};
+    deck = deck.filter(function (q) {
+      if (!valid[q] || seen[q]) return false;
+      seen[q] = true;
+      return true;
+    });
+    if (current && !valid[current]) current = null;
+    var hasProgress = deck.length > 0 || current !== null;
+    if (!hasProgress) deck = newDeck();
+    saveDeck();
+  })();
+
+  function saveDeck() {
+    save(KEYS.deck, deck);
+    save(KEYS.current, current);
+  }
+
+  // Las cartas se sacan del final del array.
+  function drawCard() {
+    if (deck.length === 0) deck = newDeck(current);
+    current = deck.pop() || null;
+    saveDeck();
+    return current;
+  }
+
+  function insertRandomly(q) {
+    var pos = Math.floor(Math.random() * (deck.length + 1));
+    deck.splice(pos, 0, q);
+  }
+
+  // ---------- Elementos ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var cardEl = $("card");
+  var questionEl = $("question");
+  var remainingEl = $("remaining");
+  var nextBtn = $("nextBtn");
+  var playerForm = $("playerForm");
+  var playerInput = $("playerInput");
+  var playerMsg = $("playerMsg");
+  var playerList = $("playerList");
+  var boardEl = $("board");
+  var resetBtn = $("resetBtn");
+  var qInput = $("qInput");
+  var addQBtn = $("addQBtn");
+  var qMsg = $("qMsg");
+  var qList = $("qList");
+  var customCount = $("customCount");
+
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function setMsg(node, text, type) {
+    node.textContent = text || "";
+    node.className = "msg" + (type ? " " + type : "");
+  }
+
+  // ---------- Render: carta ----------
+  function renderCard() {
+    if (current) {
+      questionEl.textContent = current;
+      questionEl.classList.remove("placeholder");
+    } else {
+      questionEl.textContent = "Pulsa «Siguiente carta» para empezar";
+      questionEl.classList.add("placeholder");
+    }
+    renderRemaining();
+  }
+
+  function renderRemaining() {
+    remainingEl.textContent = "Quedan " + deck.length + " de " + allQuestions().length;
+  }
+
+  nextBtn.addEventListener("click", function () {
+    drawCard();
+    renderCard();
+    cardEl.classList.remove("flip");
+    void cardEl.offsetWidth; // reinicia la animación
+    cardEl.classList.add("flip");
+  });
+
+  // ---------- Jugadores ----------
+  function savePlayers() {
+    save(KEYS.players, players.map(function (p) { return { name: p.name, points: p.points }; }));
+  }
+
+  function addPlayer(raw) {
+    var name = (raw || "").replace(/\s+/g, " ").trim();
+    if (!name) {
+      return "Escribe un nombre.";
+    }
+    var key = name.toLocaleLowerCase("es");
+    var exists = players.some(function (p) { return p.name.toLocaleLowerCase("es") === key; });
+    if (exists) {
+      return "Ya hay un jugador que se llama así.";
+    }
+    players.push({ name: name, points: 0, order: players.length });
+    savePlayers();
+    return null;
+  }
+
+  function removePlayer(name) {
+    var p = players.find(function (x) { return x.name === name; });
+    if (!p) return;
+    if (p.points > 0 && !window.confirm("¿Eliminar a " + p.name + "? Tiene " + p.points + " punto" + (p.points === 1 ? "" : "s") + ".")) return;
+    players = players.filter(function (x) { return x.name !== name; });
+    players.forEach(function (x, i) { x.order = i; });
+    savePlayers();
+    renderPlayers();
+  }
+
+  function changePoints(name, delta) {
+    var p = players.find(function (x) { return x.name === name; });
+    if (!p) return;
+    p.points = Math.max(0, p.points + delta);
+    savePlayers();
+    renderBoard();
+  }
+
+  playerForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var error = addPlayer(playerInput.value);
+    if (error) {
+      setMsg(playerMsg, error, "error");
+      playerInput.setAttribute("aria-invalid", "true");
+      playerInput.focus();
+      return;
+    }
+    playerInput.value = "";
+    playerInput.removeAttribute("aria-invalid");
+    setMsg(playerMsg, "");
+    renderPlayers();
+    playerInput.focus();
+  });
+
+  playerInput.addEventListener("input", function () {
+    if (playerInput.getAttribute("aria-invalid")) {
+      playerInput.removeAttribute("aria-invalid");
+      setMsg(playerMsg, "");
+    }
+  });
+
+  function renderPlayers() {
+    clear(playerList);
+    if (players.length === 0) {
+      playerList.appendChild(el("li", "empty", "Todavía no hay jugadores. ¡Añade al menos dos!"));
+    }
+    players.forEach(function (p) {
+      var li = el("li", "chip");
+      li.appendChild(el("span", null, p.name));
+      var del = el("button", null, "×");
+      del.type = "button";
+      del.setAttribute("aria-label", "Eliminar a " + p.name);
+      del.addEventListener("click", function () { removePlayer(p.name); });
+      li.appendChild(del);
+      playerList.appendChild(li);
+    });
+    renderBoard();
+  }
+
+  // ---------- Marcador ----------
+  function renderBoard() {
+    clear(boardEl);
+    if (players.length === 0) {
+      boardEl.appendChild(el("li", "empty", "Añade jugadores para ver el marcador."));
+      resetBtn.disabled = true;
+      return;
+    }
+    resetBtn.disabled = false;
+    var sorted = players.slice().sort(function (a, b) {
+      return b.points - a.points || a.order - b.order;
+    });
+    var top = sorted[0].points;
+    sorted.forEach(function (p, i) {
+      var isLeader = top > 0 && p.points === top;
+      var li = el("li", isLeader ? "leader" : "");
+      var pos = el("span", "pos", isLeader ? "👑" : String(i + 1));
+      if (isLeader) pos.setAttribute("aria-label", "Va primero");
+      li.appendChild(pos);
+      li.appendChild(el("span", "name", p.name));
+
+      var minus = el("button", "minus", "−");
+      minus.type = "button";
+      minus.disabled = p.points <= 0;
+      minus.setAttribute("aria-label", "Restar un punto a " + p.name);
+      minus.addEventListener("click", function () { changePoints(p.name, -1); });
+
+      var pts = el("span", "pts", String(p.points));
+      pts.setAttribute("aria-label", p.points + " puntos");
+
+      var plus = el("button", "plus", "+");
+      plus.type = "button";
+      plus.setAttribute("aria-label", "Sumar un punto a " + p.name);
+      plus.addEventListener("click", function () { changePoints(p.name, 1); });
+
+      li.appendChild(minus);
+      li.appendChild(pts);
+      li.appendChild(plus);
+      boardEl.appendChild(li);
+    });
+  }
+
+  resetBtn.addEventListener("click", function () {
+    if (players.length === 0) return;
+    if (!window.confirm("¿Seguro que quieres poner todos los puntos a 0?")) return;
+    players.forEach(function (p) { p.points = 0; });
+    savePlayers();
+    renderBoard();
+  });
+
+  // ---------- Preguntas personalizadas ----------
+  function normalizeQuestion(raw) {
+    var q = (raw || "").replace(/\s+/g, " ").trim();
+    q = q.replace(/^¿\s*/, "");          // quita un "¿" inicial
+    q = q.replace(/^…/, "...");           // "…" (un solo carácter) -> "..."
+    q = q.replace(/^\.+\s*/, "...");      // normaliza cualquier número de puntos iniciales
+    if (!q || q === "..." ) return "";
+    if (q.indexOf("...") !== 0) q = "..." + q;
+    q = q.replace(/\s+\?$/, "?");
+    if (q.charAt(q.length - 1) !== "?") q += "?";
+    if (q.replace(/[.?\s]/g, "") === "") return "";
+    return q;
+  }
+
+  function saveCustom() { save(KEYS.custom, customQuestions); }
+
+  addQBtn.addEventListener("click", function () {
+    var lines = qInput.value.split(/\r?\n/);
+    var existing = {};
+    allQuestions().forEach(function (q) { existing[q.toLocaleLowerCase("es")] = true; });
+    var added = 0, dup = 0;
+    lines.forEach(function (line) {
+      var q = normalizeQuestion(line);
+      if (!q) return;
+      var key = q.toLocaleLowerCase("es");
+      if (existing[key]) { dup++; return; }
+      existing[key] = true;
+      customQuestions.push(q);
+      insertRandomly(q);
+      added++;
+    });
+    if (added === 0 && dup === 0) {
+      setMsg(qMsg, "Escribe al menos una pregunta.", "error");
+      return;
+    }
+    saveCustom();
+    saveDeck();
+    qInput.value = "";
+    var text = added > 0
+      ? "Añadida" + (added === 1 ? "" : "s") + " " + added + " pregunta" + (added === 1 ? "" : "s") + " al mazo."
+      : "";
+    if (dup > 0) text += (text ? " " : "") + dup + " ya estaba" + (dup === 1 ? "" : "n") + " en el mazo.";
+    setMsg(qMsg, text, added > 0 ? "ok" : "error");
+    renderCustom();
+    renderRemaining();
+  });
+
+  function removeCustom(q) {
+    customQuestions = customQuestions.filter(function (x) { return x !== q; });
+    deck = deck.filter(function (x) { return x !== q; });
+    if (current === q) current = null;
+    saveCustom();
+    saveDeck();
+    renderCustom();
+    renderCard();
+  }
+
+  function renderCustom() {
+    clear(qList);
+    customCount.textContent = String(customQuestions.length);
+    if (customQuestions.length === 0) {
+      qList.appendChild(el("li", "empty", "Aún no has añadido ninguna."));
+      return;
+    }
+    customQuestions.forEach(function (q) {
+      var li = el("li");
+      li.appendChild(el("span", null, q));
+      var del = el("button", null, "Borrar");
+      del.type = "button";
+      del.setAttribute("aria-label", "Borrar la pregunta " + q);
+      del.addEventListener("click", function () { removeCustom(q); });
+      li.appendChild(del);
+      qList.appendChild(li);
+    });
+  }
+
+  // ---------- Inicio ----------
+  renderCard();
+  renderPlayers();
+  renderCustom();
+})();
+</script>
+</body>
+</html>

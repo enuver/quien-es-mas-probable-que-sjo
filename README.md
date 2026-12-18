@@ -1,0 +1,28 @@
+# ¿Quién es más probable que...?
+
+Juego para grupos en el móvil. Un solo archivo (`index.html`), sin dependencias: se abre en cualquier navegador y se puede publicar gratis en GitHub Pages.
+
+## Cómo jugar
+
+1. Añadid a todos los jugadores.
+2. Pulsad **Siguiente carta** y leed la pregunta en voz alta.
+3. Contad **«3, 2, 1»** y, a la vez, todos señalan a quien crean que es más probable que lo haga.
+4. El más votado se lleva **un punto de la vergüenza** (botón **+** en el marcador).
+5. Al final, **quien tenga más puntos pierde**.
+
+Las cartas no se repiten hasta que salen todas. Podéis añadir vuestras propias preguntas en «Añadir preguntas». Jugadores, puntos y preguntas se guardan en el navegador del dispositivo.
+
+## Publicar en GitHub Pages
+
+1. Entra en GitHub, pulsa **New repository**, ponle un nombre (por ejemplo `quien-es-mas-probable`) y márcalo como **Public**.
+2. En el repositorio, pulsa **Add file › Upload files**, arrastra `index.html` y `README.md` y pulsa **Commit changes**.
+3. Ve a **Settings › Pages**. En **Build and deployment**, elige **Source: Deploy from a branch**, rama **main** y carpeta **/ (root)**, y pulsa **Save**.
+4. Espera uno o dos minutos y recarga la página de Settings › Pages: aparecerá el enlace.
+
+La URL será:
+
+```
+https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/
+```
+
+Por ejemplo: `https://maria.github.io/quien-es-mas-probable/`.
