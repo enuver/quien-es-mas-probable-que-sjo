@@ -12,6 +12,13 @@ Juego para grupos en el móvil de los Jóvenes San José Obrero (Mercedarios Cas
 
 El mazo tiene 68 cartas: 48 de grupo y fiesta y 20 inspiradas en pasajes de la Biblia, que llevan la cita debajo. Las cartas no se repiten hasta que salen todas. Podéis añadir vuestras propias preguntas en «Añadir preguntas». Jugadores, puntos y preguntas se guardan en el navegador del dispositivo.
 
+## Modos de juego
+
+- **20 rondas:** cada carta es una ronda. Al acabar la 20, pierde quien tenga más puntos. Si hay empate en cabeza, se juegan rondas de desempate hasta que solo quede uno.
+- **Infinito:** se juega con todas las cartas del mazo. Al acabar, si hay empate, también se desempata.
+
+En los dos modos el mazo se baraja antes de empezar. Durante la partida se pueden añadir jugadores (entran con 0 puntos) y preguntas nuevas sin reiniciar nada.
+
 ## Publicar en GitHub Pages
 
 1. Entra en GitHub, pulsa **New repository**, ponle un nombre (por ejemplo `quien-es-mas-probable`) y márcalo como **Public**.

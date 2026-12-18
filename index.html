@@ -348,6 +348,52 @@
   }
   .msg.center { text-align: center; }
   .late-join { margin-bottom: 4px; }
+
+  /* Modos de juego */
+  .modes { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .modes legend { padding: 0; margin-bottom: 10px; }
+  .modes[hidden] { display: none; }
+  .mode {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--cal-blanco);
+    border: 2px solid var(--piedra);
+    border-radius: 16px;
+    padding: 14px;
+    cursor: pointer;
+  }
+  .mode:has(input:checked) { border-color: var(--terracota); background: var(--salmon-cl); }
+  .mode input { width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--terracota-osc); flex: none; }
+  .mode strong { display: block; font-family: var(--titular); font-weight: 400; font-size: 1.7rem; line-height: 1; }
+  .mode small { display: block; margin-top: 4px; font-size: .92rem; }
+  .mode-current { text-align: center; color: var(--terracota-osc); }
+  .mode-current[hidden] { display: none; }
+
+  /* Desempate */
+  .tie-banner {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--salmon);
+    color: var(--tinta);
+    font-weight: 800;
+  }
+  .tie-banner[hidden] { display: none; }
+
+  /* Resultado */
+  .result-hero {
+    background: var(--tinta); color: var(--cal); border: 0;
+    text-align: center; padding: 28px 18px;
+  }
+  .result-hero .kicker { color: var(--salmon); }
+  .result-hero h2 {
+    color: var(--cal);
+    font-size: clamp(3rem, 15vw, 4.6rem);
+    line-height: .95;
+    margin: 10px 0 6px;
+    overflow-wrap: anywhere;
+  }
+  .result-hero p:last-child { margin: 0; font-size: 1.05rem; }
+  .board.final li:not(.empty) { grid-template-columns: 2.4em 1fr auto; }
   #lateMsg:empty + .btn-outline { margin-top: 10px; }
 
   footer { text-align: center; padding-top: 6px; border-top: 1px solid var(--piedra); }
@@ -429,8 +475,35 @@
       <p class="msg" id="playerMsg" role="alert"></p>
       <ul class="chips" id="playerList"></ul>
     </section>
+    <fieldset class="modes" id="modeBox">
+      <legend class="kicker">Modo de juego</legend>
+      <label class="mode">
+        <input type="radio" name="mode" value="rounds" checked>
+        <span><strong>20 rondas</strong><small>Al acabar, pierde quien tenga más puntos. Si hay empate, rondas de desempate hasta que solo quede uno.</small></span>
+      </label>
+      <label class="mode">
+        <input type="radio" name="mode" value="all">
+        <span><strong>Infinito</strong><small>Se juega con todas las cartas del mazo (<span id="deckSize">68</span>). Si al final hay empate, también se desempata.</small></span>
+      </label>
+    </fieldset>
+    <p class="mode-current kicker" id="modeCurrent" hidden></p>
     <button type="button" class="btn-next" id="playBtn">¡A jugar!</button>
     <p class="msg error center" id="playMsg" role="alert"></p>
+  </div>
+
+  <!-- ===== FASE 4: RESULTADO ===== -->
+  <div class="screen" id="screen-results" hidden>
+    <section class="result-hero" aria-labelledby="resultsTitle">
+      <p class="kicker">Fin de la partida · Pierde</p>
+      <h2 id="resultsTitle" tabindex="-1"></h2>
+      <p id="resultsPoints"></p>
+    </section>
+    <section aria-labelledby="finalTitle">
+      <h2 id="finalTitle">Clasificación</h2>
+      <ol class="board final" id="finalBoard"></ol>
+    </section>
+    <button type="button" class="btn-next" id="rematchBtn">Revancha</button>
+    <button type="button" class="btn-outline" data-go="start">Volver al inicio</button>
   </div>
 
   <!-- ===== FASE 3: JUEGO ===== -->
@@ -441,6 +514,7 @@
     </nav>
     <section class="card-area" aria-label="Carta">
       <h2 class="visually-hidden" id="gameTitle" tabindex="-1">Carta</h2>
+      <p class="tie-banner" id="tieBanner" role="status" hidden></p>
       <div class="card" id="card">
         <p class="kicker">¿Quién es más probable que...</p>
         <p class="question placeholder" id="question" aria-live="polite"></p>
@@ -556,6 +630,7 @@
     custom: "qemp_custom_questions",
     deck: "qemp_deck",
     known: "qemp_known",
+    game: "qemp_game",
     current: "qemp_current"
   };
 
@@ -601,6 +676,20 @@
   }
 
   var players = sanitizePlayers(load(KEYS.players, []));
+
+  // Estado de la partida: modo, ronda actual y si está en desempate.
+  var ROUNDS = 20;
+  var game = (function (g) {
+    g = g && typeof g === "object" ? g : {};
+    return {
+      mode: g.mode === "all" ? "all" : "rounds",
+      round: Math.max(0, Math.floor(Number(g.round) || 0)),
+      active: g.active === true,
+      tiebreak: g.tiebreak === true,
+      finished: g.finished === true
+    };
+  })(load(KEYS.game, null));
+  function saveGame() { save(KEYS.game, game); }
   var customQuestions = sanitizeStrings(load(KEYS.custom, [])).filter(function (q) {
     return BASE_QUESTIONS.indexOf(q) === -1;
   });
@@ -658,6 +747,12 @@
     saveDeck();
   })();
 
+  // Partidas guardadas antes de existir los modos: se continúan en modo infinito.
+  if (load(KEYS.game, null) === null && players.length >= 2 && current !== null) {
+    game = { mode: "all", round: allQuestions().length - deck.length, active: true, tiebreak: false, finished: false };
+    saveGame();
+  }
+
   function saveDeck() {
     save(KEYS.known, allQuestions());
     save(KEYS.deck, deck);
@@ -668,8 +763,28 @@
   function drawCard() {
     if (deck.length === 0) deck = newDeck(current);
     current = deck.pop() || null;
+    if (game.active) { game.round++; saveGame(); }
     saveDeck();
     return current;
+  }
+
+  // ¿Se han jugado ya las rondas normales del modo elegido?
+  function regularDone() {
+    if (game.tiebreak) return true;
+    return game.mode === "rounds" ? game.round >= ROUNDS : deck.length === 0;
+  }
+
+  // Jugadores empatados con más puntos (quien acabe con más puntos pierde).
+  function topPlayers() {
+    if (players.length === 0) return [];
+    var max = Math.max.apply(null, players.map(function (p) { return p.points; }));
+    return players.filter(function (p) { return p.points === max; });
+  }
+
+  function joinNames(list) {
+    var names = list.map(function (p) { return p.name; });
+    if (names.length <= 1) return names.join("");
+    return names.slice(0, -1).join(", ") + " y " + names[names.length - 1];
   }
 
   function insertRandomly(q) {
@@ -732,17 +847,49 @@
   }
 
   function renderRemaining() {
-    remainingEl.textContent = "Quedan " + deck.length + " de " + allQuestions().length;
+    if (game.active && game.tiebreak) {
+      remainingEl.textContent = "Desempate · ronda " + game.round;
+    } else if (game.active && game.mode === "rounds") {
+      remainingEl.textContent = "Ronda " + Math.min(game.round, ROUNDS) + " de " + ROUNDS;
+    } else {
+      remainingEl.textContent = "Quedan " + deck.length + " de " + allQuestions().length;
+    }
+    updateNextLabel();
+  }
+
+  function updateNextLabel() {
+    if (!game.active || !regularDone()) {
+      nextBtn.textContent = "Siguiente carta";
+    } else {
+      nextBtn.textContent = topPlayers().length > 1 ? "Ronda de desempate" : "Ver resultado";
+    }
   }
 
   // Quita la clase al acabar el giro para que no se repita al volver a mostrar la pantalla.
   cardEl.addEventListener("animationend", function () { cardEl.classList.remove("flip"); });
 
   nextBtn.addEventListener("click", function () {
+    if (game.active && regularDone()) {
+      var top = topPlayers();
+      if (top.length <= 1) { finishGame(); return; }
+      game.tiebreak = true;
+      saveGame();
+      showTie(top);
+    }
     drawCard();
     renderCard();
     flipCard();
   });
+
+  function showTie(top) {
+    var banner = $("tieBanner");
+    if (!game.active || !game.tiebreak) { banner.hidden = true; return; }
+    top = top || topPlayers();
+    banner.textContent = top.length > 1
+      ? "Empate con " + top[0].points + " puntos entre " + joinNames(top) + ". ¡Ronda de desempate!"
+      : "Desempate: " + top[0].name + " va en cabeza. Pulsa «Ver resultado» para terminar.";
+    banner.hidden = false;
+  }
 
   // ---------- Jugadores ----------
   function savePlayers() {
@@ -864,6 +1011,8 @@
       li.appendChild(plus);
       boardEl.appendChild(li);
     });
+    updateNextLabel();
+    if (game.tiebreak) showTie();
   }
 
   resetBtn.addEventListener("click", function () {
@@ -954,7 +1103,8 @@
   var screens = {
     start: $("screen-start"),
     players: $("screen-players"),
-    game: $("screen-game")
+    game: $("screen-game"),
+    results: $("screen-results")
   };
   var startBtn = $("startBtn");
   var resumeBox = $("resumeBox");
@@ -965,11 +1115,12 @@
   var playMsg = $("playMsg");
 
   function renderStart() {
-    var hasGame = players.length >= 2;
+    var hasGame = game.active && players.length >= 2;
     startBtn.hidden = hasGame;
     resumeBox.hidden = !hasGame;
     if (hasGame) {
-      resumeInfo.textContent = "Partida en curso con " + players.length + " jugadores";
+      resumeInfo.textContent = "Partida en curso con " + players.length + " jugadores · " +
+        (game.mode === "rounds" ? (game.tiebreak ? "desempate" : "ronda " + game.round + " de " + ROUNDS) : "modo infinito");
     }
   }
 
@@ -981,6 +1132,8 @@
 
   function show(name, fromHistory) {
     if (name === "game" && players.length < 2) name = "players";
+    if (name === "game" && !game.active) name = game.finished ? "results" : "start";
+    if (name === "results" && !game.finished) name = "start";
     if (!screens[name]) name = "start";
     Object.keys(screens).forEach(function (k) { screens[k].hidden = k !== name; });
 
@@ -989,9 +1142,14 @@
       renderPlayers();
       setMsg(playMsg, "");
       // Con una partida en marcha, esta pantalla solo edita jugadores: no reinicia nada.
-      var inGame = current !== null && players.length >= 2;
+      var inGame = game.active && players.length >= 2;
       playBtn.textContent = inGame ? "Volver a la partida" : "¡A jugar!";
       $("playersStep").textContent = inGame ? "Partida en curso" : "Paso 1 de 2";
+      $("modeBox").hidden = inGame;
+      $("modeCurrent").hidden = !inGame;
+      $("modeCurrent").textContent = game.mode === "rounds" ? "Modo: 20 rondas" : "Modo: infinito";
+      $("deckSize").textContent = String(allQuestions().length);
+      setModeRadio(game.mode);
     }
     if (name === "game") { setMsg(lateMsg, ""); lateInput.value = ""; }
     if (name === "game") {
@@ -999,8 +1157,14 @@
       if (isNew) drawCard();
       renderCard();
       renderBoard();
+      showTie();
       if (isNew) flipCard();
     }
+    if (name === "results") renderResults();
+
+    // «Añadir preguntas» está en el inicio y también durante la partida.
+    if (name === "start") screens.start.insertBefore(addDetails, screens.start.querySelector("footer"));
+    if (name === "game") screens.game.appendChild(addDetails);
 
     if (!fromHistory) {
       try { history.pushState({ screen: name }, ""); } catch (e) { /* sin historial */ }
@@ -1027,9 +1191,11 @@
     if (hasPoints && !window.confirm("¿Empezar una partida nueva? Los puntos se pondrán a 0.")) return;
     players.forEach(function (p) { p.points = 0; });
     savePlayers();
-    deck = newDeck(current);
-    current = null;
-    saveDeck();
+    game.active = false;
+    game.finished = false;
+    game.tiebreak = false;
+    game.round = 0;
+    saveGame();
     show("players");
   });
 
@@ -1051,6 +1217,58 @@
       playerInput.focus();
       return;
     }
+    if (!game.active) startGame(getModeRadio());
+    show("game");
+  });
+
+  // ---------- Empezar, terminar y revancha ----------
+  function getModeRadio() {
+    var checked = document.querySelector('input[name="mode"]:checked');
+    return checked && checked.value === "all" ? "all" : "rounds";
+  }
+  function setModeRadio(mode) {
+    document.querySelectorAll('input[name="mode"]').forEach(function (r) { r.checked = r.value === mode; });
+  }
+
+  // Siempre se baraja antes de empezar, en los dos modos.
+  function startGame(mode) {
+    players.forEach(function (p) { p.points = 0; });
+    savePlayers();
+    game = { mode: mode, round: 0, active: true, tiebreak: false, finished: false };
+    deck = newDeck(current);
+    current = null;
+    saveGame();
+    saveDeck();
+  }
+
+  function finishGame() {
+    game.active = false;
+    game.finished = true;
+    game.tiebreak = false;
+    saveGame();
+    show("results");
+  }
+
+  function renderResults() {
+    var sorted = players.slice().sort(function (a, b) { return b.points - a.points || a.order - b.order; });
+    var loser = sorted[0];
+    $("resultsTitle").textContent = loser ? loser.name : "";
+    $("resultsPoints").textContent = loser
+      ? "con " + loser.points + (loser.points === 1 ? " punto" : " puntos") + " de la vergüenza"
+      : "";
+    var list = $("finalBoard");
+    clear(list);
+    sorted.forEach(function (p, i) {
+      var li = el("li", i === 0 ? "leader" : "");
+      li.appendChild(el("span", "pos", i === 0 ? "👑" : String(i + 1)));
+      li.appendChild(el("span", "name", p.name));
+      li.appendChild(el("span", "pts", String(p.points)));
+      list.appendChild(li);
+    });
+  }
+
+  $("rematchBtn").addEventListener("click", function () {
+    startGame(game.mode);
     show("game");
   });
 
@@ -1081,6 +1299,8 @@
       setMsg(lateMsg, "");
     }
   });
+
+  var addDetails = $("addDetails");
 
   // ---------- Arranque ----------
   renderPlayers();
