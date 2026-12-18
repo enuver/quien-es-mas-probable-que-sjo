@@ -4,8 +4,8 @@ Juego para grupos en el móvil de los Jóvenes San José Obrero (Mercedarios Cas
 
 ## Cómo jugar
 
-1. Añadid a todos los jugadores.
-2. Pulsad **Siguiente carta** y leed la pregunta en voz alta.
+1. Pulsad **Empezar** y añadid a todos los jugadores (mínimo 2). Al pulsar **¡A jugar!** sale la primera carta.
+2. Leed la carta en voz alta. Debajo está el marcador para sumar los puntos.
 3. Contad **«3, 2, 1»** y, a la vez, todos señalan a quien crean que es más probable que lo haga.
 4. El más votado se lleva **un punto de la vergüenza** (botón **+** en el marcador).
 5. Al final, **quien tenga más puntos pierde**.
