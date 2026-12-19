@@ -508,7 +508,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       </label>
       <label class="mode">
         <input type="radio" name="mode" value="all">
-        <span><strong>Infinito</strong><small>Se juega con todas las cartas del mazo (<span id="deckSize">130</span>). Si al final hay empate, también se desempata.</small></span>
+        <span><strong>Infinito</strong><small>Se juega con todas las cartas del mazo (<span id="deckSize">129</span>). Si al final hay empate, también se desempata.</small></span>
       </label>
     </fieldset>
     <p class="mode-current kicker" id="modeCurrent" hidden></p>
@@ -580,7 +580,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     "...organice algo y llegue tarde?",
     "...sea el primero en la barra de paellas?",
     "...llore en todas las bodas, aunque no conozca a los novios?",
-    "...llegue tarde siempre?",
     "...se quede sin voz el primer día del campamento?",
     "...sea el último en dormirse y el primero en quejarse por la mañana?",
     "...haga la mochila del campamento la noche antes y se olvide de lo importante?",
@@ -837,7 +836,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     } else {
       // Preguntas nuevas de una actualización de la app: se mezclan en el mazo en curso.
       var known = sanitizeStrings(load(KEYS.known, null));
-      if (known.length === 0) known = BASE_QUESTIONS.slice(0, 48).concat(customQuestions);
+      if (known.length === 0) known = BASE_QUESTIONS.slice(0, 47).concat(customQuestions);
       var knownSet = {};
       known.forEach(function (q) { knownSet[q] = true; });
       allQuestions().forEach(function (q) {
