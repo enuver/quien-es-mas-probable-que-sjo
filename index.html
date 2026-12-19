@@ -291,6 +291,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .board li.leader { background: var(--salmon-cl); border-color: var(--terracota); }
   .board .pos { text-align: center; font-family: var(--titular); font-size: 1.7rem; line-height: 1; }
   .board li.leader .pos { font-family: var(--texto); font-size: 1.5rem; }
+  .board .rank {
+    justify-self: center;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 50%;
+    padding-top: 3px;
+  }
+  .board li .rank, .board li.leader .rank { font-family: var(--titular); font-size: 1.35rem; }
+  .board .rank-1 { background: var(--terracota-osc); color: var(--cal); }
+  .board .rank-2 { background: var(--tinta); color: var(--cal); }
+  .board .rank-3 { background: var(--piedra); color: var(--tinta); }
   .board .name { font-weight: 800; overflow-wrap: anywhere; }
   .board .pts {
     min-width: 1.6em; text-align: center;
@@ -639,7 +649,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     "...conduzca tan mal que todos recen al subirse a su coche?",
     "...lleve al grupo directo al desastre si le dejamos al mando?",
     "...se coma algo asqueroso si le pagan bien?",
-    "...se quede el último paracaídas sin pensárselo dos veces?",
     "...tenga la recompensa más baja si fuéramos bandidos del Oeste?",
     "...se tire un pedo y le eche la culpa a otro?",
     "...dé los mejores abrazos?",
@@ -656,6 +665,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     "...se muera en la caminata?",
     "...haga de la Virgen o de San José en el belén viviente?",
     "...se sepa de memoria todas las canciones de misa?",
+    "...se vaya sin pagar?",
     // Navidad
     "...se coma las uvas a destiempo y empiece el año atragantado?",
     "...regale en el amigo invisible algo comprado de camino a la cena?",
@@ -674,7 +684,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   var BIBLE_QUESTIONS = [
     ["...haga como que no conoce al grupo cuando hacemos el ridículo en público?", "Como Pedro · Lc 22,54-62"],
     ["...aparezca por casa solo cuando hay comida?", "Como el hijo pródigo · Lc 15,11-32"],
-    ["...se quede en la cocina haciéndolo todo mientras los demás charlan?", "Como Marta · Lc 10,38-42"],
+    ["...no pueda parar de hacer cosas?", "Como Marta · Lc 10,38-42"],
     ["...no se crea nada hasta verlo con sus propios ojos?", "Como Tomás · Jn 20,24-29"],
     ["...se escaquee de un encargo y acabe metido en un lío peor?", "Como Jonás · Jon 1-2"],
     ["...se apunte a última hora y quiera lo mismo que los que llevan desde el principio?", "Como los obreros de la viña · Mt 20,1-16"],
@@ -692,7 +702,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     ["...lo deje todo para ir a buscar el móvil que ha perdido?", "Como el pastor de la oveja perdida · Lc 15,4-7"],
     ["...sea Judas si fuéramos los doce apóstoles?", "Como Judas · Mt 26,14-16"],
     ["...diga «aquí no cabe nadie más» cuando alguien quiere unirse al plan?", "Como en la posada de Belén · Lc 2,7"],
-    ["...llegue tarde a todo, pero siempre con regalos?", "Como los Reyes Magos · Mt 2,1-12"],
+    ["...siempre llegue tarde?", "Como los Reyes Magos · Mt 2,1-12"],
     ["...se entere el primero de un cotilleo?", "Como los pastores de Belén · Lc 2,8-15"]
   ];
   var ORIGINAL_COUNT = BASE_QUESTIONS.length;
@@ -1073,15 +1083,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       return;
     }
     resetBtn.disabled = false;
-    var sorted = players.slice().sort(function (a, b) {
-      return b.points - a.points || a.order - b.order;
-    });
-    var top = sorted[0].points;
-    sorted.forEach(function (p, i) {
-      var isLeader = top > 0 && p.points === top;
-      var li = el("li", isLeader ? "leader" : "");
-      var pos = el("span", "pos", isLeader ? "👑" : String(i + 1));
-      if (isLeader) pos.setAttribute("aria-label", "Va primero");
+    // Las filas no se mueven al sumar puntos (así no se pulsa sin querer en otra persona):
+    // siempre van en el orden en que se apuntaron y el puesto se marca con una insignia.
+    var ordered = players.slice().sort(function (a, b) { return a.order - b.order; });
+    ordered.forEach(function (p) {
+      var rank = 1 + players.filter(function (q) { return q.points > p.points; }).length;
+      var onPodium = p.points > 0 && rank <= 3;
+      var li = el("li", onPodium && rank === 1 ? "leader" : "");
+      var pos = el("span", "pos rank" + (onPodium ? " rank-" + rank : ""), onPodium ? rank + "º" : "");
+      pos.setAttribute("aria-label", onPodium ? "Puesto " + rank : "Sin puesto en el podio");
       li.appendChild(pos);
       li.appendChild(el("span", "name", p.name));
 
